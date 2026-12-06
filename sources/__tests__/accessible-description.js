@@ -91,3 +91,15 @@ describe("content in shadow DOM", () => {
 		expect(computeAccessibleDescription(button)).toEqual("This is a button");
 	});
 });
+
+describe("hidden aria-describedby traversal", () => {
+	test.each([
+		['aria-hidden="true"', "Hidden"],
+		["", ""],
+	])("reads a hidden child of reference %s as %s", (reference, description) => {
+		expect(`
+			<button data-test aria-describedby="description">Button</button>
+			<span id="description" ${reference}><span hidden>Hidden</span></span>
+		`).toRenderIntoDocumentAccessibleDescription(description);
+	});
+});
