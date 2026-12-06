@@ -291,8 +291,7 @@ function getControlOfLabel(label: HTMLLabelElement): Element | null {
  */
 function getLabels(element: Element): HTMLLabelElement[] | null {
 	const labelsProperty = (element as HTMLInputElement).labels as
-		| HTMLInputElement["labels"]
-		| undefined;
+		HTMLInputElement["labels"] | undefined;
 
 	if (labelsProperty === null) {
 		return labelsProperty;
@@ -387,7 +386,7 @@ export function computeTextAlternative(
 	// 2F.i
 	function computeMiscTextAlternative(
 		node: Node,
-		context: { isEmbeddedInLabel: boolean; isReferenced: boolean },
+		context: { isEmbeddedInLabel: boolean; inHiddenReference: boolean },
 	): string {
 		let accumulatedText = "";
 		if (isElement(node) && computedStyleSupportsPseudoElements) {
@@ -404,6 +403,7 @@ export function computeTextAlternative(
 		childNodes.forEach((child) => {
 			const result = computeTextAlternative(child, {
 				isEmbeddedInLabel: context.isEmbeddedInLabel,
+				inHiddenReference: context.inHiddenReference,
 				isReferenced: false,
 				recursion: true,
 			});
@@ -455,7 +455,10 @@ export function computeTextAlternative(
 		return useAttribute(node, "title");
 	}
 
-	function computeElementTextAlternative(node: Node): string | null {
+	function computeElementTextAlternative(
+		node: Node,
+		inHiddenReference: boolean,
+	): string | null {
 		if (!isElement(node)) {
 			return null;
 		}
@@ -469,6 +472,7 @@ export function computeTextAlternative(
 				if (isHTMLLegendElement(child)) {
 					return computeTextAlternative(child, {
 						isEmbeddedInLabel: false,
+						inHiddenReference,
 						isReferenced: false,
 						recursion: false,
 					});
@@ -483,6 +487,7 @@ export function computeTextAlternative(
 				if (isHTMLTableCaptionElement(child)) {
 					return computeTextAlternative(child, {
 						isEmbeddedInLabel: false,
+						inHiddenReference,
 						isReferenced: false,
 						recursion: false,
 					});
@@ -574,7 +579,7 @@ export function computeTextAlternative(
 			// https://www.w3.org/TR/html-aam-1.0/#button-element
 			const nameFromSubTree = computeMiscTextAlternative(node, {
 				isEmbeddedInLabel: false,
-				isReferenced: false,
+				inHiddenReference,
 			});
 			if (nameFromSubTree !== "") {
 				return nameFromSubTree;
@@ -588,6 +593,7 @@ export function computeTextAlternative(
 		current: Node,
 		context: {
 			isEmbeddedInLabel: boolean;
+			inHiddenReference?: boolean;
 			isReferenced: boolean;
 			recursion: boolean;
 		},
@@ -595,12 +601,13 @@ export function computeTextAlternative(
 		if (consultedNodes.has(current)) {
 			return "";
 		}
-		// 2A
-		if (
-			!hidden &&
-			isHidden(current, getComputedStyle) &&
-			!context.isReferenced
-		) {
+		// Hidden Not Referenced: descendants of a directly referenced hidden
+		// node are included, without treating each descendant as a direct IDREF.
+		const currentIsHidden = !hidden && isHidden(current, getComputedStyle);
+		const inHiddenReference =
+			context.inHiddenReference === true ||
+			(context.isReferenced && currentIsHidden);
+		if (currentIsHidden && !inHiddenReference) {
 			consultedNodes.add(current);
 			return "" as FlatString;
 		}
@@ -654,7 +661,10 @@ export function computeTextAlternative(
 
 			// 2D
 			if (!isMarkedPresentational(current)) {
-				const elementTextAlternative = computeElementTextAlternative(current);
+				const elementTextAlternative = computeElementTextAlternative(
+					current,
+					inHiddenReference,
+				);
 				if (elementTextAlternative !== null) {
 					consultedNodes.add(current);
 					return elementTextAlternative;
@@ -682,6 +692,7 @@ export function computeTextAlternative(
 					.map((selectedOption) => {
 						return computeTextAlternative(selectedOption, {
 							isEmbeddedInLabel: context.isEmbeddedInLabel,
+							inHiddenReference,
 							isReferenced: false,
 							recursion: true,
 						});
@@ -716,7 +727,7 @@ export function computeTextAlternative(
 		) {
 			const accumulatedText2F = computeMiscTextAlternative(current, {
 				isEmbeddedInLabel: context.isEmbeddedInLabel,
-				isReferenced: false,
+				inHiddenReference,
 			});
 			if (accumulatedText2F !== "") {
 				consultedNodes.add(current);
@@ -733,7 +744,7 @@ export function computeTextAlternative(
 			consultedNodes.add(current);
 			return computeMiscTextAlternative(current, {
 				isEmbeddedInLabel: context.isEmbeddedInLabel,
-				isReferenced: false,
+				inHiddenReference,
 			});
 		}
 

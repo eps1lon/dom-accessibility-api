@@ -668,3 +668,25 @@ describe("content in shadow DOM", () => {
 		expect(computeAccessibleName(input)).toEqual("Type here");
 	});
 });
+
+describe("hidden aria-labelledby traversal", () => {
+	test.each([
+		["hidden", 'aria-hidden="true"', "Hidden"],
+		['style="display: none"', 'aria-hidden="true"', "Hidden"],
+		['style="display: none"', "", ""],
+	])("reads child %s of label %s as %s", (child, label, name) => {
+		expect(`
+			<button data-test aria-labelledby="label"></button>
+			<span id="label" role="tooltip" ${label}>
+				<span><span ${child}>Hidden</span></span>
+			</span>
+		`).toRenderIntoDocumentAccessibleName(name);
+	});
+
+	test("includes hidden contents of a referenced hidden button", () => {
+		expect(`
+			<button data-test aria-labelledby="label"></button>
+			<button id="label" hidden><span hidden>Hidden</span></button>
+		`).toRenderIntoDocumentAccessibleName("Hidden");
+	});
+});
