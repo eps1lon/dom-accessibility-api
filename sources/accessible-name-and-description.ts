@@ -393,7 +393,9 @@ export function computeTextAlternative(
 		if (isElement(node) && computedStyleSupportsPseudoElements) {
 			const pseudoBefore = uncachedGetComputedStyle(node, "::before");
 			const beforeContent = getTextualContent(pseudoBefore);
-			accumulatedText = `${beforeContent} ${accumulatedText}`;
+			if (beforeContent !== "") {
+				accumulatedText = `${beforeContent} `;
+			}
 		}
 
 		// FIXME: Including aria-owns is not defined in the spec
@@ -412,17 +414,19 @@ export function computeTextAlternative(
 			const display = isElement(child)
 				? getComputedStyle(child).getPropertyValue("display")
 				: "inline";
-			const separator = display !== "inline" ? " " : "";
+			const separator = result !== "" && display !== "inline" ? " " : "";
 			// trailing separator for wpt tests
 			accumulatedText += `${separator}${result}${separator}`;
 		});
 		if (isElement(node) && computedStyleSupportsPseudoElements) {
 			const pseudoAfter = uncachedGetComputedStyle(node, "::after");
 			const afterContent = getTextualContent(pseudoAfter);
-			accumulatedText = `${accumulatedText} ${afterContent}`;
+			if (afterContent !== "") {
+				accumulatedText += ` ${afterContent}`;
+			}
 		}
 
-		return accumulatedText.trim();
+		return accumulatedText;
 	}
 
 	/**
@@ -576,7 +580,7 @@ export function computeTextAlternative(
 				isEmbeddedInLabel: false,
 				isReferenced: false,
 			});
-			if (nameFromSubTree !== "") {
+			if (nameFromSubTree.trim() !== "") {
 				return nameFromSubTree;
 			}
 		}
@@ -718,9 +722,12 @@ export function computeTextAlternative(
 				isEmbeddedInLabel: context.isEmbeddedInLabel,
 				isReferenced: false,
 			});
-			if (accumulatedText2F !== "") {
+			const text = context.recursion
+				? accumulatedText2F
+				: accumulatedText2F.trim();
+			if (text !== "") {
 				consultedNodes.add(current);
-				return accumulatedText2F;
+				return text;
 			}
 		}
 

@@ -465,6 +465,31 @@ test("text nodes are not concatenated by space", () => {
 	expect(heading).toHaveAccessibleName("Hello Jill!");
 });
 
+test.each([
+	[
+		'<h1 data-test><span style="display: inline">Hello </span><strong style="display: inline">World!</strong></h1>',
+		"Hello World!",
+	],
+	[
+		'<button data-test>abc<span style="display: inline"> - </span>abc</button>',
+		"abc - abc",
+	],
+	[
+		'<button data-test>abc<span style="display: inline">-</span>abc</button>',
+		"abc-abc",
+	],
+	[
+		'<button data-test>Click<span style="display: inline"> </span>here</button>',
+		"Click here",
+	],
+	[
+		'<button data-test title="Fallback"><span style="display: inline"> </span></button>',
+		"Fallback",
+	],
+])("inline whitespace case %#", (markup, name) => {
+	expect(markup).toRenderIntoDocumentAccessibleName(name);
+});
+
 describe("prohibited naming", () => {
 	test.each([
 		["caption", "<div data-test role='caption'>table</div>"],
@@ -638,6 +663,23 @@ describe("options.computedStyleSupportsPseudoElements", () => {
 		expect(console.error.mock.calls[1][0]).toMatchInlineSnapshot(
 			`[Error: Not implemented: window.computedStyle(elt, pseudoElt)]`,
 		);
+	});
+	it("keeps adjacent inline text together when pseudo-elements have no content", () => {
+		const container = renderIntoDocument(
+			"<button>abc<span>-</span>abc</button>",
+		);
+
+		const name = computeAccessibleName(container.querySelector("button"), {
+			computedStyleSupportsPseudoElements: true,
+			getComputedStyle: () => {
+				const declaration = new CSSStyleDeclaration();
+				declaration.content = "none";
+				declaration.display = "inline";
+				return declaration;
+			},
+		});
+
+		expect(name).toEqual("abc-abc");
 	});
 });
 
