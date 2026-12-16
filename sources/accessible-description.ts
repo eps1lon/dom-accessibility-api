@@ -13,14 +13,19 @@ export function computeAccessibleDescription(
 	root: Element,
 	options: ComputeTextAlternativeOptions = {},
 ): string {
-	let description = queryIdRefs(root, "aria-describedby")
+	const references = queryIdRefs(root, "aria-describedby");
+	let description = references
 		.map((element) => {
 			return computeTextAlternative(element, {
 				...options,
 				compute: "description",
 			});
 		})
+		.filter(Boolean)
 		.join(" ");
+
+	// A resolved reference takes precedence even when its text is empty.
+	if (references.length > 0) return description;
 
 	// TODO: Technically we need to make sure that node wasn't used for the accessible name
 	//       This causes `description_1.0_combobox-focusable-manual` to fail
