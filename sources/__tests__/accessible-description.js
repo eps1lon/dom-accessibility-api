@@ -91,3 +91,20 @@ describe("content in shadow DOM", () => {
 		expect(computeAccessibleDescription(button)).toEqual("This is a button");
 	});
 });
+
+describe("empty aria-describedby references", () => {
+	test.each([
+		["empty", ""],
+		["empty whitespace", ""],
+		["empty detail", "Referenced"],
+		["detail empty", "Referenced"],
+		["detail empty second", "Referenced Second"],
+		["missing", "Fallback"],
+	])("uses resolved description sources for %s", (refs, expected) => {
+		expect(`
+			<button data-test aria-describedby="${refs}" aria-description="Fallback" title="Tooltip">Continue</button>
+			<span id="empty"></span><span id="whitespace"> </span>
+			<span id="detail">Referenced</span><span id="second">Second</span>
+		`).toRenderIntoDocumentAccessibleDescription(expected);
+	});
+});
