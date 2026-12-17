@@ -30,7 +30,7 @@ export function computeAccessibleDescription(
 	// a description
 	if (description === "") {
 		const ariaDescription = root.getAttribute("aria-description");
-		description = ariaDescription === null ? "" : ariaDescription;
+		if (ariaDescription !== null) return ariaDescription;
 	}
 
 	// https://www.w3.org/TR/html-aam-1.0/#accessible-name-and-description-computation
