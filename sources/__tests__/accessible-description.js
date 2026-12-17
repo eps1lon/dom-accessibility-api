@@ -71,6 +71,16 @@ describe("wpt copies", () => {
 			`<img src="foo.jpg" data-test alt="test" aria-description="bar" aria-describedby="t1"><span id="t1" role="presentation">foo</span>`,
 			"foo",
 		],
+		[
+			// hidden subtree of a hidden aria-describedby target is included (accname step 2A)
+			`<img src="foo.jpg" data-test alt="test" aria-describedby="t1"><span id="t1" style="display: none"><span style="display: none">foo</span></span>`,
+			"foo",
+		],
+		[
+			// hidden descendants of a visible aria-describedby target are excluded (accname step 2A)
+			`<img src="foo.jpg" data-test alt="test" aria-describedby="t1"><span id="t1"><span style="display: none">foo</span>bar</span>`,
+			"bar",
+		],
 	])(`#%#`, (markup, expectedAccessibleDescription) => {
 		expect(markup).toRenderIntoDocumentAccessibleDescription(
 			expectedAccessibleDescription,

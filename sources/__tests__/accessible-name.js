@@ -304,6 +304,36 @@ test.each([
 		"hello",
 	],
 	[
+		// https://w3c.github.io/accname/#step2A example 1: hidden subtree of a hidden aria-labelledby target is included
+		`
+<div data-test aria-labelledby="label">I reference my name</div>
+<span id="label" style="display: none">
+	<span style="display: none">hello</span>
+</span>
+`,
+		"hello",
+	],
+	[
+		// https://w3c.github.io/accname/#step2A example 2: hidden descendants of a visible aria-labelledby target are excluded
+		`
+<div data-test aria-labelledby="label">I reference my name</div>
+<span id="label">
+	<span style="display: none">hello</span>
+</span>
+`,
+		"",
+	],
+	[
+		// aria-hidden on the referenced target behaves like any other hidden state
+		`
+<button data-test aria-labelledby="label">x</button>
+<span id="label" aria-hidden="true">
+	<span style="display: none">Export</span>
+</span>
+`,
+		"Export",
+	],
+	[
 		`
 <input type="checkbox" id="test" data-test />
 <label for="test">Flash the screen
