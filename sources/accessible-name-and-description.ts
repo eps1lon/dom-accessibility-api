@@ -387,7 +387,11 @@ export function computeTextAlternative(
 	// 2F.i
 	function computeMiscTextAlternative(
 		node: Node,
-		context: { isEmbeddedInLabel: boolean; isReferenced: boolean },
+		context: {
+			isEmbeddedInLabel: boolean;
+			isReferenced: boolean;
+			isHiddenReferenced: boolean;
+		},
 	): string {
 		let accumulatedText = "";
 		if (isElement(node) && computedStyleSupportsPseudoElements) {
@@ -405,6 +409,7 @@ export function computeTextAlternative(
 			const result = computeTextAlternative(child, {
 				isEmbeddedInLabel: context.isEmbeddedInLabel,
 				isReferenced: false,
+				isHiddenReferenced: context.isHiddenReferenced,
 				recursion: true,
 			});
 			// TODO: Unclear why display affects delimiter
@@ -455,7 +460,10 @@ export function computeTextAlternative(
 		return useAttribute(node, "title");
 	}
 
-	function computeElementTextAlternative(node: Node): string | null {
+	function computeElementTextAlternative(
+		node: Node,
+		context: { isHiddenReferenced: boolean },
+	): string | null {
 		if (!isElement(node)) {
 			return null;
 		}
@@ -470,6 +478,7 @@ export function computeTextAlternative(
 					return computeTextAlternative(child, {
 						isEmbeddedInLabel: false,
 						isReferenced: false,
+						isHiddenReferenced: context.isHiddenReferenced,
 						recursion: false,
 					});
 				}
@@ -484,6 +493,7 @@ export function computeTextAlternative(
 					return computeTextAlternative(child, {
 						isEmbeddedInLabel: false,
 						isReferenced: false,
+						isHiddenReferenced: context.isHiddenReferenced,
 						recursion: false,
 					});
 				}
@@ -543,6 +553,7 @@ export function computeTextAlternative(
 					return computeTextAlternative(element, {
 						isEmbeddedInLabel: true,
 						isReferenced: false,
+						isHiddenReferenced: context.isHiddenReferenced,
 						recursion: true,
 					});
 				})
@@ -575,6 +586,7 @@ export function computeTextAlternative(
 			const nameFromSubTree = computeMiscTextAlternative(node, {
 				isEmbeddedInLabel: false,
 				isReferenced: false,
+				isHiddenReferenced: context.isHiddenReferenced,
 			});
 			if (nameFromSubTree !== "") {
 				return nameFromSubTree;
@@ -589,6 +601,7 @@ export function computeTextAlternative(
 		context: {
 			isEmbeddedInLabel: boolean;
 			isReferenced: boolean;
+			isHiddenReferenced: boolean;
 			recursion: boolean;
 		},
 	): string {
@@ -599,7 +612,8 @@ export function computeTextAlternative(
 		if (
 			!hidden &&
 			isHidden(current, getComputedStyle) &&
-			!context.isReferenced
+			!context.isReferenced &&
+			!context.isHiddenReferenced
 		) {
 			consultedNodes.add(current);
 			return "" as FlatString;
@@ -628,6 +642,7 @@ export function computeTextAlternative(
 					return computeTextAlternative(element, {
 						isEmbeddedInLabel: context.isEmbeddedInLabel,
 						isReferenced: true,
+						isHiddenReferenced: isHidden(element, getComputedStyle),
 						// this isn't recursion as specified, otherwise we would skip
 						// `aria-label` in
 						// <input id="myself" aria-label="foo" aria-labelledby="myself"
@@ -654,7 +669,10 @@ export function computeTextAlternative(
 
 			// 2D
 			if (!isMarkedPresentational(current)) {
-				const elementTextAlternative = computeElementTextAlternative(current);
+				const elementTextAlternative = computeElementTextAlternative(
+					current,
+					context,
+				);
 				if (elementTextAlternative !== null) {
 					consultedNodes.add(current);
 					return elementTextAlternative;
@@ -683,6 +701,7 @@ export function computeTextAlternative(
 						return computeTextAlternative(selectedOption, {
 							isEmbeddedInLabel: context.isEmbeddedInLabel,
 							isReferenced: false,
+							isHiddenReferenced: context.isHiddenReferenced,
 							recursion: true,
 						});
 					})
@@ -717,6 +736,7 @@ export function computeTextAlternative(
 			const accumulatedText2F = computeMiscTextAlternative(current, {
 				isEmbeddedInLabel: context.isEmbeddedInLabel,
 				isReferenced: false,
+				isHiddenReferenced: context.isHiddenReferenced,
 			});
 			if (accumulatedText2F !== "") {
 				consultedNodes.add(current);
@@ -734,6 +754,7 @@ export function computeTextAlternative(
 			return computeMiscTextAlternative(current, {
 				isEmbeddedInLabel: context.isEmbeddedInLabel,
 				isReferenced: false,
+				isHiddenReferenced: context.isHiddenReferenced,
 			});
 		}
 
@@ -753,6 +774,9 @@ export function computeTextAlternative(
 			isEmbeddedInLabel: false,
 			// by spec computeAccessibleDescription starts with the referenced elements as roots
 			isReferenced: compute === "description",
+			// 2A: a hidden root referenced by aria-describedby still contributes its whole subtree
+			isHiddenReferenced:
+				compute === "description" && isHidden(root, getComputedStyle),
 			recursion: false,
 		}),
 	);
