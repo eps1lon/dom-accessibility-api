@@ -668,3 +668,20 @@ describe("content in shadow DOM", () => {
 		expect(computeAccessibleName(input)).toEqual("Type here");
 	});
 });
+
+test.each([
+	["group", '<g role="img" data-test><title>Group</title></g>', "Group"],
+	[
+		"shape",
+		'<circle role="img" data-test><title>Circle</title></circle>',
+		"Circle",
+	],
+	[
+		"explicit label",
+		'<rect role="img" aria-label="Override" data-test><title>Title</title></rect>',
+		"Override",
+	],
+	["untitled shape", '<circle role="img" data-test></circle>', ""],
+])("uses the SVG title for %s when appropriate", (_, child, name) => {
+	expect(`<svg>${child}</svg>`).toRenderIntoDocumentAccessibleName(name);
+});

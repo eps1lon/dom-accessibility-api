@@ -16,6 +16,7 @@ import {
 	isHTMLOptGroupElement,
 	isHTMLTableElement,
 	isHTMLSlotElement,
+	isSVGElement,
 	isSVGSVGElement,
 	isSVGTitleElement,
 	queryIdRefs,
@@ -488,17 +489,20 @@ export function computeTextAlternative(
 					});
 				}
 			}
-		} else if (isSVGSVGElement(node)) {
+		} else if (isSVGElement(node) || isSVGSVGElement(node)) {
 			// https://www.w3.org/TR/svg-aam-1.0/
-			consultedNodes.add(node);
 			const children = ArrayFrom(node.childNodes);
 			for (let i = 0; i < children.length; i += 1) {
 				const child = children[i];
 				if (isSVGTitleElement(child)) {
+					consultedNodes.add(node);
 					return child.textContent;
 				}
 			}
-			return null;
+			if (isSVGSVGElement(node)) {
+				consultedNodes.add(node);
+				return null;
+			}
 		} else if (getLocalName(node) === "img" || getLocalName(node) === "area") {
 			// https://w3c.github.io/html-aam/#area-element
 			// https://w3c.github.io/html-aam/#img-element
