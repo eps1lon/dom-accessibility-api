@@ -91,3 +91,26 @@ describe("content in shadow DOM", () => {
 		expect(computeAccessibleDescription(button)).toEqual("This is a button");
 	});
 });
+
+describe("explicit aria-description", () => {
+	test.each([
+		["omitted", "", "Tooltip"],
+		["empty", 'aria-description=""', ""],
+		["custom", 'aria-description="Custom"', "Custom"],
+		[
+			"unresolved reference",
+			'aria-description="" aria-describedby="missing"',
+			"",
+		],
+		[
+			"resolved reference",
+			'aria-description="" aria-describedby="details"',
+			"Reference",
+		],
+	])("uses the applicable description when %s", (_, attributes, expected) => {
+		expect(`
+			<input data-test aria-label="Field" title="Tooltip" ${attributes}>
+			<span id="details">Reference</span>
+		`).toRenderIntoDocumentAccessibleDescription(expected);
+	});
+});
