@@ -165,7 +165,7 @@ function getImplicitRole(element: Element): string | null {
 			}
 			return "img";
 		case "input": {
-			const { type } = element as HTMLInputElement;
+			const { type, list } = element as HTMLInputElement;
 			switch (type) {
 				case "button":
 				case "image":
@@ -181,13 +181,13 @@ function getImplicitRole(element: Element): string | null {
 				case "tel":
 				case "text":
 				case "url":
-					if (element.hasAttribute("list")) {
+					if (list) {
 						return "combobox";
 					}
 					return "textbox";
 
 				case "search":
-					if (element.hasAttribute("list")) {
+					if (list) {
 						return "combobox";
 					}
 					return "searchbox";
