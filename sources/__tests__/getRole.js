@@ -1,4 +1,4 @@
-import getRole from "../getRole";
+import { computeAccessibleName, getRole } from "../index";
 
 it("prioritizes explicit roles", () => {
 	const element = document.createElement("div");
@@ -26,6 +26,45 @@ it("ignores empty roles", () => {
 	element.setAttribute("role", "  ");
 
 	expect(getRole(element)).toBeNull();
+});
+
+it.each([" ", "\t", "\n", "\r", "\f"])(
+	"separates explicit roles using ASCII whitespace %p",
+	(separator) => {
+		const element = document.createElement("div");
+		element.setAttribute("role", `\tbutton${separator}checkbox\n`);
+		expect(getRole(element)).toBe("button");
+	},
+);
+
+it("uses the native role for an ASCII-whitespace-only role attribute", () => {
+	const element = document.createElement("button");
+	element.setAttribute("role", " \t\n\r\f");
+	expect(getRole(element)).toBe("button");
+});
+
+it("does not split a role at a non-breaking space", () => {
+	const element = document.createElement("div");
+	element.setAttribute("role", "button\u00a0checkbox");
+	expect(getRole(element)).toBe("button\u00a0checkbox");
+});
+
+it("keeps selecting the first token without validating the role", () => {
+	const element = document.createElement("div");
+	element.setAttribute("role", "future-role\tbutton");
+	expect(getRole(element)).toBe("future-role");
+});
+
+it("derives the name from content with a tab-separated role", () => {
+	const element = document.createElement("div");
+	element.setAttribute("role", "button\tcheckbox");
+	element.textContent = "Apply";
+	document.body.appendChild(element);
+	try {
+		expect(computeAccessibleName(element)).toBe("Apply");
+	} finally {
+		element.remove();
+	}
 });
 
 function createElementFactory(tagName, attributes) {
