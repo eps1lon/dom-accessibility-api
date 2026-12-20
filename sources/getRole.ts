@@ -210,15 +210,5 @@ function getImplicitRole(element: Element): string | null {
 }
 
 function getExplicitRole(element: Element): string | null {
-	const role = element.getAttribute("role");
-	if (role !== null) {
-		const explicitRole = role.trim().split(" ")[0];
-		// String.prototype.split(sep, limit) will always return an array with at least one member
-		// as long as limit is either undefined or > 0
-		if (explicitRole.length > 0) {
-			return explicitRole;
-		}
-	}
-
-	return null;
+	return element.getAttribute("role")?.match(/[^ \t\n\r\f]+/)?.[0] ?? null;
 }
