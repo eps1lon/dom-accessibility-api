@@ -11,12 +11,25 @@ https://w3c.github.io/accname/ implemented in JavaScript for testing.
 $ yarn add dom-accessibility-api
 ```
 
+Given this HTML:
+
+```html
+<button id="save" aria-describedby="save-help">Save</button>
+<p id="save-help">Saves your changes.</p>
+```
+
 ```js
 import {
 	computeAccessibleName,
 	computeAccessibleDescription,
 } from "dom-accessibility-api";
+
+const button = document.getElementById("save");
+computeAccessibleName(button); // "Save"
+computeAccessibleDescription(button); // "Saves your changes."
 ```
+
+These functions compute strings from the DOM. They do not inspect a browser's accessibility tree or a screen reader's output.
 
 I'm not an editor of any of the referenced specs (nor very experience with using them) so if you got any insights, something catches
 your eye please open an issue.
