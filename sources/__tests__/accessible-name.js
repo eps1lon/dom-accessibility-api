@@ -234,6 +234,82 @@ describe("to upstream", () => {
 	});
 });
 
+describe("comboboxes in labels", () => {
+	// https://github.com/eps1lon/dom-accessibility-api/issues/1070
+	test("aria-labelledby uses the content of a select-only combobox", () => {
+		expect(`
+			<button id="trigger" role="combobox" aria-labelledby="label value">
+				<span id="label">Label</span>
+				<span id="value">Value</span>
+			</button>
+			<input data-test aria-labelledby="trigger">
+		`).toRenderIntoDocumentAccessibleName("Label Value");
+	});
+
+	test("does not follow the referenced combobox's own aria-labelledby", () => {
+		expect(`
+			<span id="label">Country</span>
+			<div id="trigger" role="combobox" aria-labelledby="label">Spain</div>
+			<input data-test aria-labelledby="trigger">
+		`).toRenderIntoDocumentAccessibleName("Spain");
+	});
+
+	test("uses the displayed value of a combobox embedded in a label", () => {
+		expect(`
+			<label for="test">
+				Country <span role="combobox">Spain<span aria-hidden="true">▼</span></span>
+			</label>
+			<input data-test id="test">
+		`).toRenderIntoDocumentAccessibleName("Country Spain");
+	});
+
+	test.each([
+		["input", '<input id="trigger" role="combobox" value="foo">', "foo"],
+		[
+			"selected option",
+			`<div id="trigger" role="combobox">
+				<div role="option" aria-selected="true" aria-label="Spain">ES</div>
+				<div role="option">France</div>
+			</div>`,
+			"Spain",
+		],
+		[
+			"unselected option",
+			`<div id="trigger" role="combobox"><div role="option">Spain</div></div>`,
+			"",
+		],
+		[
+			"unselected owned option",
+			`<div id="trigger" role="combobox" aria-owns="option"></div>
+			<div id="option" role="option">Spain</div>`,
+			"",
+		],
+		[
+			"unselected listbox",
+			`<div id="trigger" role="combobox">
+				<div role="listbox"><div role="option">Spain</div></div>
+			</div>`,
+			"",
+		],
+		[
+			"nested select without a selection",
+			`<div id="trigger" role="combobox">
+				<select multiple><option>Spain</option></select>
+			</div>`,
+			"",
+		],
+		[
+			"native select without a selection",
+			`<select id="trigger" multiple><option>Spain</option></select>`,
+			"",
+		],
+	])("aria-labelledby with %s", (_, markup, expected) => {
+		expect(
+			`${markup}<input data-test aria-labelledby="trigger">`,
+		).toRenderIntoDocumentAccessibleName(expected);
+	});
+});
+
 describe("slots", () => {
 	beforeAll(() => {
 		customElements.define(

@@ -151,6 +151,18 @@ function querySelectedOptions(listbox: Element): ArrayLike<Element> {
 	return querySelectorAllSubtree(listbox, '[aria-selected="true"]');
 }
 
+function hasListboxOrOptions(element: Element): boolean {
+	// aria-owns can reference an option directly.
+	const roots = [element].concat(queryIdRefs(element, "aria-owns"));
+	const selector = 'select, option, [role~="listbox"], [role~="option"]';
+	return roots.some(
+		(root) =>
+			isHTMLSelectElement(root) ||
+			root.querySelector(selector) !== null ||
+			hasAnyConcreteRoles(root, ["listbox", "option"]),
+	);
+}
+
 function isMarkedPresentational(node: Node): node is Element {
 	return hasAnyConcreteRoles(node, presentationRoles);
 }
@@ -675,8 +687,15 @@ export function computeTextAlternative(
 				consultedNodes.add(current);
 				const selectedOptions = querySelectedOptions(current);
 				if (selectedOptions.length === 0) {
-					// defined per test `name_heading_combobox`
-					return isHTMLInputElement(current) ? current.value : "";
+					if (isHTMLInputElement(current)) {
+						return current.value;
+					}
+					if (hasListboxOrOptions(current)) {
+						return "";
+					}
+					// A select-only combobox can display its value in its contents.
+					// https://www.w3.org/TR/wai-aria-1.2/#combobox
+					return computeMiscTextAlternative(current, context);
 				}
 				return ArrayFrom(selectedOptions)
 					.map((selectedOption) => {
