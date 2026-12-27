@@ -454,6 +454,13 @@ test.each([
 
 test.each([
 	[`<button data-test><span title="Save"></span></button>`, "Save"],
+	[`<button data-test><img alt="" title="Decoration"></button>`, ""],
+	[`<button data-test><img alt=" " title="Decoration"></button>`, ""],
+	[`<button data-test><img title="Save"></button>`, "Save"],
+	[
+		`<a data-test href="#"><img role="presentation" alt="" title="Bryan">Link</a>`,
+		"Link",
+	],
 	[`<a data-test href="#"><div title="Profile"></div></a>`, "Profile"],
 	[
 		`<button data-test><span title="Save"><em>Publish</em></span></button>`,

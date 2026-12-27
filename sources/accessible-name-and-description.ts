@@ -735,7 +735,13 @@ export function computeTextAlternative(
 				isEmbeddedInLabel: context.isEmbeddedInLabel,
 				isReferenced: false,
 			});
-			if (textFromDescendants !== "") {
+			// An explicit empty alt keeps a decorative image out of its parent's name.
+			if (
+				textFromDescendants !== "" ||
+				(isElement(current) &&
+					getLocalName(current) === "img" &&
+					current.hasAttribute("alt"))
+			) {
 				return textFromDescendants;
 			}
 		}
