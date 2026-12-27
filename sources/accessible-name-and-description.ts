@@ -731,10 +731,19 @@ export function computeTextAlternative(
 
 		if (context.recursion) {
 			consultedNodes.add(current);
-			return computeMiscTextAlternative(current, {
+			const textFromDescendants = computeMiscTextAlternative(current, {
 				isEmbeddedInLabel: context.isEmbeddedInLabel,
 				isReferenced: false,
 			});
+			// An explicit empty alt keeps a decorative image out of its parent's name.
+			if (
+				textFromDescendants !== "" ||
+				(isElement(current) &&
+					getLocalName(current) === "img" &&
+					current.hasAttribute("alt"))
+			) {
+				return textFromDescendants;
+			}
 		}
 
 		const tooltipAttributeValue = computeTooltipAttributeValue(current);

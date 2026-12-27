@@ -452,6 +452,28 @@ test.each([
 	expect(markup).toRenderIntoDocumentAccessibleName(expectedAccessibleName);
 });
 
+test.each([
+	[`<button data-test><span title="Save"></span></button>`, "Save"],
+	[`<button data-test><img alt="" title="Decoration"></button>`, ""],
+	[`<button data-test><img alt=" " title="Decoration"></button>`, ""],
+	[`<button data-test><img title="Save"></button>`, "Save"],
+	[
+		`<a data-test href="#"><img role="presentation" alt="" title="Bryan">Link</a>`,
+		"Link",
+	],
+	[`<a data-test href="#"><div title="Profile"></div></a>`, "Profile"],
+	[
+		`<button data-test><span title="Save"><em>Publish</em></span></button>`,
+		"Publish",
+	],
+	[
+		`<button data-test><span title="Save" aria-hidden="true"></span></button>`,
+		"",
+	],
+])("tooltip fallback for descendants: %s", (markup, expectedAccessibleName) => {
+	expect(markup).toRenderIntoDocumentAccessibleName(expectedAccessibleName);
+});
+
 test("text nodes are not concatenated by space", () => {
 	// how React would create `<h1>Hello {name}!</h1>`
 	// which transpiles to
