@@ -731,10 +731,13 @@ export function computeTextAlternative(
 
 		if (context.recursion) {
 			consultedNodes.add(current);
-			return computeMiscTextAlternative(current, {
+			const textFromDescendants = computeMiscTextAlternative(current, {
 				isEmbeddedInLabel: context.isEmbeddedInLabel,
 				isReferenced: false,
 			});
+			if (textFromDescendants !== "") {
+				return textFromDescendants;
+			}
 		}
 
 		const tooltipAttributeValue = computeTooltipAttributeValue(current);
