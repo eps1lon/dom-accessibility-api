@@ -601,7 +601,7 @@ export function computeTextAlternative(
 			isHidden(current, getComputedStyle) &&
 			!context.isReferenced
 		) {
-			consultedNodes.add(current);
+			// A later aria-labelledby reference may still use this hidden node.
 			return "" as FlatString;
 		}
 
