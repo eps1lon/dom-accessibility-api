@@ -197,6 +197,17 @@ describe("to upstream", () => {
 			"foo David",
 		],
 		[
+			"aria-labelledby referencing a hidden descendant after a self-reference",
+			`
+<button data-test id="remove" aria-labelledby="remove file">
+	Remove
+	<span id="file" hidden>report.pdf</span>
+	<span hidden>Unrelated</span>
+</button>
+`,
+			"Remove report.pdf",
+		],
+		[
 			"select value",
 			`
 <select id="role"><option selected>contributor</option></select>
